@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .env
 dataset/
+data/
 data/raw/
 data/clean/
 *.duckdb

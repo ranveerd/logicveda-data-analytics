@@ -54,3 +54,29 @@ Run:
 | Report    | Self (Ranveer Deshmukh) | Pending clarification |
 
 **Note:** Currently, Team No. 5 has only one listed member. All six roles are provisionally assigned to the available member. Final role allocation and confirmation are subject to clarification from the LogicVeda coordinator/mentor.
+
+
+
+
+## Week 2 – Task 1: Monthly Data Ingestion
+
+**File:** KJSL_complaints_2025_11.csv
+
+**Technology:** Python, Polars, DuckDB
+
+### Ingestion Results
+
+| Metric | Count |
+|---|---:|
+| Rows Read | 2,101 |
+| Rows Loaded | 2,101 |
+| Rows Set Aside | 0 |
+
+### Verification
+- Monthly CSV successfully read using Polars.
+- Data loaded into DuckDB raw_complaints table.
+- pipeline_run_log records the ingestion run.
+- Raw table count verified: 2,101.
+- Reconciliation passed: 2,101 = 2,101 + 0.
+
+**Note:** Initial raw ingestion is complete. Data-quality validation and rejection handling are pending.

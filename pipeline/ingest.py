@@ -323,7 +323,7 @@ def process_file(conn, csv_path, reporting_month):
             conn.unregister("raw_df")
 
 
-def main():
+def main(order="forward", db_name="civicpulse.duckdb"):
     project_root = Path(__file__).resolve().parent.parent
 
     dataset_folder = project_root / "dataset"
@@ -331,7 +331,7 @@ def main():
 
     db_folder.mkdir(exist_ok=True)
 
-    db_path = db_folder / "civicpulse.duckdb"
+    db_path = db_folder / db_name
 
     if not dataset_folder.exists():
         raise FileNotFoundError(dataset_folder)
@@ -356,7 +356,12 @@ def main():
                     (reporting_month, csv_path)
                 )
 
-    monthly_files.sort(key=lambda item: item[0])
+    if order == "forward":
+        monthly_files.sort(key=lambda item: item[0])
+    elif order == "reverse":
+        monthly_files.sort(key=lambda item: item[0], reverse=True)
+    else:
+        raise ValueError("Order must be 'forward' or 'reverse'")
 
     if not monthly_files:
         raise FileNotFoundError(
@@ -399,4 +404,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

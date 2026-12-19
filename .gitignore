@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
+dataset/
 data/raw/
 data/clean/
-.ipynb_checkpoints/
+*.duckdb
+*.db

@@ -13,7 +13,7 @@ st.title("CivicPulse – Complaint Analytics Dashboard")
 st.caption("KJSL | Complaint Monitoring and Service Analytics")
 
 DATA_PATH = (
-    Path(__file__).resolve().parent
+    Path(__file__).resolve().parent.parent
     / "public_data"
     / "complaints_aggregate.csv"
 )

@@ -1,3 +1,4 @@
+
 import sys
 import unittest
 from pathlib import Path
@@ -23,6 +24,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 4,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T11:00:00",
+        "sla_clock": "WORKING",
     },
     {
         "COMP_NO": "C2",
@@ -32,6 +34,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 4,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T13:00:00",
+        "sla_clock": "24X7",
     },
     {
         "COMP_NO": "C3",
@@ -41,6 +44,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 8,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T15:00:00",
+        "sla_clock": "WORKING",
     },
     {
         "COMP_NO": "C4",
@@ -50,6 +54,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 6,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T17:00:00",
+        "sla_clock": "24X7",
     },
     {
         "COMP_NO": "C5",
@@ -59,6 +64,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 4,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": None,
+        "sla_clock": "WORKING",
     },
     {
         "COMP_NO": "C6",
@@ -68,6 +74,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 4,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T10:00:00",
+        "sla_clock": None,
     },
     {
         "COMP_NO": "C7",
@@ -77,6 +84,7 @@ SAMPLE_ROWS = [
         "time_allowed_hours": 4,
         "registration_datetime": "2026-12-01T09:00:00",
         "resolution_datetime": "2026-12-01T10:00:00",
+        "sla_clock": None,
     },
 ]
 
@@ -105,9 +113,101 @@ class TestMeasures(unittest.TestCase):
         )
 
     def test_share_closed_within_allowed_time(self):
-        self.assertEqual(
+        self.assertAlmostEqual(
             calculate_share_closed_within_allowed_time(SAMPLE_ROWS),
-            75.0,
+            50.0,
+        )
+
+    def test_closing_datetime_not_used_as_resolution_fallback(self):
+        rows = [
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": None,
+                "registration_datetime": "2026-12-01T09:00:00",
+                "resolution_datetime": None,
+                "closing_datetime": "2026-12-04T09:00:00",
+            }
+        ]
+
+        self.assertIsNone(calculate_median_time_to_close(rows))
+
+    def test_missing_resolution_excluded_from_median(self):
+        rows = [
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": 4,
+                "registration_datetime": "2026-12-01T09:00:00",
+                "resolution_datetime": "2026-12-01T13:00:00",
+            },
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": None,
+                "registration_datetime": "2026-12-01T09:00:00",
+                "resolution_datetime": None,
+            },
+        ]
+
+        self.assertEqual(calculate_median_time_to_close(rows), 4)
+
+    def test_negative_duration_excluded(self):
+        rows = [
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": -2,
+                "registration_datetime": "2026-12-01T09:00:00",
+                "resolution_datetime": "2026-12-01T07:00:00",
+            },
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": 5,
+                "registration_datetime": "2026-12-01T09:00:00",
+                "resolution_datetime": "2026-12-01T14:00:00",
+            },
+        ]
+
+        self.assertEqual(calculate_median_time_to_close(rows), 5)
+
+    def test_working_clock_excluded_without_calendar(self):
+        rows = [
+            {
+                "COMP_TYPE": "LEAKAGE",
+                "status": "CLOSED",
+                "resolution_hours": 20,
+                "time_allowed_hours": 24,
+                "sla_clock": "WORKING",
+            }
+        ]
+
+        self.assertIsNone(
+            calculate_share_closed_within_allowed_time(rows)
+        )
+
+    def test_24x7_clock_calculated(self):
+        rows = [
+            {
+                "COMP_TYPE": "NO WATER",
+                "status": "CLOSED",
+                "resolution_hours": 10,
+                "time_allowed_hours": 12,
+                "sla_clock": "24X7",
+            },
+            {
+                "COMP_TYPE": "NO WATER",
+                "status": "CLOSED",
+                "resolution_hours": 14,
+                "time_allowed_hours": 12,
+                "sla_clock": "24X7",
+            },
+        ]
+
+        self.assertEqual(
+            calculate_share_closed_within_allowed_time(rows),
+            50.0,
         )
 
 

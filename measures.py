@@ -30,25 +30,27 @@ def _get_datetime(value):
 
 
 def _get_resolution_hours(row):
-    """Get elapsed hours using the available closure timestamp."""
+    """Calculate elapsed hours using actual resolution only."""
     value = row.get("resolution_hours")
 
     if value is not None:
         return float(value)
 
-    registration = _get_datetime(row.get("registration_datetime"))
-    closure = _get_datetime(
-        row.get("resolution_datetime") or row.get("closing_datetime")
+    registration = _get_datetime(
+        row.get("registration_datetime")
+    )
+    resolution = _get_datetime(
+        row.get("resolution_datetime")
     )
 
-    if registration is None or closure is None:
+    if registration is None or resolution is None:
         return None
 
-    return (closure - registration).total_seconds() / 3600
+    return (resolution - registration).total_seconds() / 3600
 
 
 def _closed_rows(rows):
-    """Return eligible closed complaints with a valid duration."""
+    """Return eligible closed complaints with valid durations."""
     result = []
 
     for row in rows:
@@ -69,34 +71,18 @@ def _closed_rows(rows):
 
 
 def calculate_volume(rows):
-    """
-    Count eligible complaint records.
-
-    TEST and Billing complaints are excluded.
-    Duplicate/canonical complaint handling remains subject
-    to client approval.
-    """
+    """Count eligible complaint records."""
     return sum(1 for row in rows if _is_eligible(row))
 
 
 def calculate_median_time_to_close(rows):
-    """
-    Calculate the median elapsed hours for eligible closed complaints.
-
-    Uses resolution_hours when available; otherwise calculates
-    elapsed time from registration to RESOLVED_DT or CLOSE_DT.
-    """
+    """Calculate median elapsed resolution hours."""
     durations = [hours for _, hours in _closed_rows(rows)]
-
     return median(durations) if durations else None
 
 
 def calculate_p90_time_to_close(rows):
-    """
-    Calculate the 90th percentile of elapsed closing hours.
-
-    Uses linear interpolation between sorted observations.
-    """
+    """Calculate P90 elapsed resolution hours using linear interpolation."""
     durations = sorted(
         hours for _, hours in _closed_rows(rows)
     )
@@ -120,11 +106,10 @@ def calculate_p90_time_to_close(rows):
 
 def calculate_open_backlog(rows, as_of_date):
     """
-    Count eligible complaints registered on or before the cutoff
-    without a closure timestamp on or before that cutoff.
+    Count eligible complaints without a confirmed resolution
+    on or before the reporting cutoff.
 
-    The reporting cutoff and closure definition are provisional
-    until confirmed by the client.
+    Does not use administrative closing_datetime.
     """
     cutoff = _get_datetime(as_of_date)
 
@@ -144,11 +129,11 @@ def calculate_open_backlog(rows, as_of_date):
         if registration is None or registration > cutoff:
             continue
 
-        closure = _get_datetime(
-            row.get("resolution_datetime") or row.get("closing_datetime")
+        resolution = _get_datetime(
+            row.get("resolution_datetime")
         )
 
-        if closure is None or closure > cutoff:
+        if resolution is None or resolution > cutoff:
             backlog += 1
 
     return backlog
@@ -156,23 +141,27 @@ def calculate_open_backlog(rows, as_of_date):
 
 def calculate_share_closed_within_allowed_time(rows):
     """
-    Calculate the percentage of eligible closed complaints whose
-    elapsed resolution hours are within their allowed time.
+    Calculate within-target percentage only for confirmed 24X7
+    categories. WORKING targets require an approved work calendar.
 
-    Returns a percentage from 0 to 100. Working-hours and 24x7
-    target calculations remain subject to client approval.
+    Returns None if no valid 24X7 records are available.
     """
-    closed = _closed_rows(rows)
-
     eligible_for_target = []
 
-    for row, hours in closed:
+    for row, hours in _closed_rows(rows):
+        clock = str(row.get("sla_clock", "")).strip().upper()
+
+        if clock != "24X7":
+            continue
+
         allowed = row.get("time_allowed_hours")
 
-        if allowed is not None:
-            eligible_for_target.append(
-                (hours, float(allowed))
-            )
+        if allowed is None:
+            continue
+
+        eligible_for_target.append(
+            (hours, float(allowed))
+        )
 
     if not eligible_for_target:
         return None

@@ -33,23 +33,38 @@ WITH parsed_complaints AS (
         ) AS resolution_datetime,
 
         UPPER(TRIM(COMP_TYPE)) AS normalized_type,
-        COALESCE(NULLIF(UPPER(TRIM(ZONE)), ''), 'UNALLOCATED')
-            AS normalized_zone,
-        COALESCE(NULLIF(TRIM(LOCALITY), ''), 'UNALLOCATED')
-            AS normalized_locality,
-        COALESCE(NULLIF(UPPER(TRIM(SOURCE)), ''), 'UNALLOCATED')
-            AS normalized_source,
+
+        COALESCE(
+            NULLIF(UPPER(TRIM(ZONE)), ''),
+            'UNALLOCATED'
+        ) AS normalized_zone,
+
+        CASE
+            WHEN LOWER(TRIM(LOCALITY)) = 'freeganj'
+                THEN 'Freeganj'
+            ELSE COALESCE(
+                NULLIF(TRIM(LOCALITY), ''),
+                'UNALLOCATED'
+            )
+        END AS normalized_locality,
+
+        COALESCE(
+            NULLIF(UPPER(TRIM(SOURCE)), ''),
+            'UNALLOCATED'
+        ) AS normalized_source,
+
         UPPER(TRIM(STATUS)) AS normalized_status
 
     FROM raw_complaints r
+
     WHERE UPPER(TRIM(r.COMP_TYPE)) NOT IN ('BILLING', 'TEST')
 
-    AND NOT EXISTS (
-        SELECT 1
-        FROM rejected_complaints rej
-        WHERE rej.source_file = r.source_file
-        AND rej.source_row_number = r.source_row_number
-)
+        AND NOT EXISTS (
+            SELECT 1
+            FROM rejected_complaints rej
+            WHERE rej.source_file = r.source_file
+                AND rej.source_row_number = r.source_row_number
+        )
 )
 
 SELECT
@@ -68,6 +83,7 @@ SELECT
 
     NULL::DOUBLE AS resolution_hours,
     ct.TIME_ALLOWED_HRS AS time_allowed_hours,
+    ct.CLOCK AS sla_clock,
     NULL::BOOLEAN AS within_target,
     NULL::BIGINT AS incident_id,
 

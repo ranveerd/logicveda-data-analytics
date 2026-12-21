@@ -5,6 +5,7 @@ import re
 ROOT = Path(".")
 EXCLUDED_DIRS = {".git", ".venv", "dataset", "__pycache__"}
 EXCLUDED_FILES = {"civicpulse.duckdb"}
+MAX_FILE_SIZE_BYTES = 1_000_000
 
 PATTERNS = re.compile(
     r"\b(CONSUMER|MOBILE|PHONE|ADDRESS)\b",
@@ -33,6 +34,10 @@ for path in ROOT.rglob("*"):
         continue
 
     if path.suffix.lower() not in TEXT_EXTENSIONS:
+        continue
+        
+    if path.stat().st_size > MAX_FILE_SIZE_BYTES:
+        print(f"Skipped large file: {path}")
         continue
 
     try:

@@ -4,19 +4,19 @@
 
 CivicPulse is a data analytics project developed as part of the LogicVeda Data Analytics Internship.
 
-The project processes complaint records for Kshipra Jal Seva Limited (KJSL) through a Python-based data pipeline, validates incoming records, builds an analytical warehouse using DuckDB and SQL, calculates service metrics, and provides an interactive Streamlit dashboard.
+It demonstrates an end-to-end complaint analytics workflow using Python, SQL and DuckDB. The project includes data ingestion, validation, warehouse construction, analytical measures and an interactive Streamlit dashboard.
 
 ## Key Features
 
-- Monthly complaint data ingestion and validation.
+- Monthly CSV ingestion and validation.
 - Data-quality checks and reconciliation.
 - DuckDB analytical warehouse with fact and dimension tables.
 - SQL-based complaint and incident modelling.
 - Complaint volume and service-performance measures.
-- Data-quality and timestamp-completeness analysis.
 - Interactive dashboard with date, category and zone filters.
 - Automated unit tests using Python unittest.
-- Docker configuration for dashboard deployment.
+- GitHub Actions continuous integration.
+- Docker configuration for deployment.
 
 ## Technology Stack
 
@@ -32,18 +32,15 @@ The project processes complaint records for Kshipra Jal Seva Limited (KJSL) thro
 ## Project Structure
 
 ```text
-logicveda-data-analytics/
+civicpulse/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 ├── dashboard/
 │   └── app.py
-├── docs/
-├── metrics/
 ├── pipeline/
-├── public_data/
 ├── report/
-│   └── charts/
+│   └── create_charts.py
 ├── sql/
 ├── tests/
 ├── Dockerfile
@@ -74,7 +71,7 @@ pip install -r requirements.txt
 
 ## Running the Pipeline
 
-Place the authorized input files in the expected local dataset directory.
+The pipeline requires authorized input CSV files in the expected local dataset directory.
 
 Run:
 
@@ -84,23 +81,25 @@ python run_pipeline.py
 
 The pipeline performs ingestion, validation, reconciliation and warehouse construction.
 
-**Note:** KJSL source datasets and database files are not included in this repository. Pipeline execution requires authorized local input data.
+Input datasets and generated database files are not included in this public repository. Pipeline execution requires authorized local input data.
 
 ## Running the Dashboard
 
-The Streamlit dashboard requires the authorized aggregate dataset at:
+The dashboard requires an authorized aggregate CSV file at:
 
 ```text
 public_data/complaints_aggregate.csv
 ```
 
-Run locally:
+This data file is intentionally excluded from the public repository.
+
+Run locally after supplying the required file:
 
 ```bash
 streamlit run dashboard/app.py
 ```
 
-The dashboard provides interactive date, complaint-category and zone filters, a ranked complaint table and a daily complaint trend.
+The dashboard provides interactive date, complaint-category and zone filters, a ranked complaint table and a daily trend chart.
 
 ## Running Tests
 
@@ -112,17 +111,13 @@ python -m unittest tests.test_measures -v
 
 GitHub Actions automatically executes these tests on pushes and pull requests.
 
-Additional integration tests require the authorized local KJSL datasets.
+Some integration checks require authorized local input datasets.
 
 ## Data Privacy
 
-Raw complaint records and database files are excluded from version control.
+Raw records, database files and client-derived analytical datasets are excluded from this public repository.
 
-Personal fields are restricted to the raw data layer and excluded from analytical outputs. Client-derived aggregate data is subject to applicable publication authorization.
-
-## Project Documentation
-
-Technical documentation, data-quality reviews, analytical findings and privacy verification notes are available in the `docs/` and `report/` directories.
+Any local data processing or publication must follow the applicable data-access and confidentiality requirements.
 
 ## Author
 

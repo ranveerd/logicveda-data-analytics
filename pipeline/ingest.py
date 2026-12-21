@@ -337,8 +337,8 @@ def main(order="forward", db_name="civicpulse.duckdb"):
         raise FileNotFoundError(dataset_folder)
 
     pattern = re.compile(
-        r"^KJSL_complaints_(\d{4})_(\d{2})\.csv$",
-        re.IGNORECASE
+        r"^(?:[A-Za-z0-9-]+_)?complaints_(\d{4})_(\d{2})\.csv$",
+        re.IGNORECASE,
     )
 
     monthly_files = []

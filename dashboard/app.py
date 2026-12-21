@@ -10,7 +10,7 @@ st.set_page_config(
 )
 
 st.title("CivicPulse – Complaint Analytics Dashboard")
-st.caption("KJSL | Complaint Monitoring and Service Analytics")
+st.caption("CivicPulse | Complaint Monitoring and Service Analytics")
 
 DATA_PATH = (
     Path(__file__).resolve().parent.parent

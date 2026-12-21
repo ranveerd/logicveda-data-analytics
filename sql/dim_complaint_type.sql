@@ -13,6 +13,6 @@ SELECT
     UPPER(TRIM(CLOCK)) AS CLOCK
 
 FROM read_csv_auto(
-    'dataset/KJSL_complaints_targets.csv',
+    'dataset/complaint_targets.csv',
     header = TRUE
 );

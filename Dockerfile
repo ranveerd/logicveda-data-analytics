@@ -8,7 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY dashboard/ ./dashboard/
 COPY measures.py .
-COPY public_data/ ./public_data/
 
 EXPOSE 8501
 

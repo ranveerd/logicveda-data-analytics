@@ -1,82 +1,133 @@
-# LogicVeda Data Analytics Internship
+# CivicPulse – Complaint Monitoring and Service Analytics
 
 ## Project Overview
-Initial setup for the LogicVeda Data Analytics project.
+
+CivicPulse is a data analytics project developed as part of the LogicVeda Data Analytics Internship.
+
+The project processes complaint records for Kshipra Jal Seva Limited (KJSL) through a Python-based data pipeline, validates incoming records, builds an analytical warehouse using DuckDB and SQL, calculates service metrics, and provides an interactive Streamlit dashboard.
+
+## Key Features
+
+- Monthly complaint data ingestion and validation.
+- Data-quality checks and reconciliation.
+- DuckDB analytical warehouse with fact and dimension tables.
+- SQL-based complaint and incident modelling.
+- Complaint volume and service-performance measures.
+- Data-quality and timestamp-completeness analysis.
+- Interactive dashboard with date, category and zone filters.
+- Automated unit tests using Python unittest.
+- Docker configuration for dashboard deployment.
 
 ## Technology Stack
-- Python 3.11+
-- DuckDB
-- Polars
+
+- Python 3.11
 - Pandas
-- Pandera
+- DuckDB
+- SQL
 - Streamlit
 - Docker
+- Python unittest
+- Git and GitHub Actions
+
+## Project Structure
+
+```text
+logicveda-data-analytics/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── dashboard/
+│   └── app.py
+├── docs/
+├── metrics/
+├── pipeline/
+├── public_data/
+├── report/
+│   └── charts/
+├── sql/
+├── tests/
+├── Dockerfile
+├── measures.py
+├── requirements.txt
+└── run_pipeline.py
+```
 
 ## Environment Setup
 
-Create virtual environment:
+Create a virtual environment:
 
-    python -m venv .venv
+```bash
+python -m venv .venv
+```
 
 Activate on Windows:
 
-    .venv\Scripts\activate
+```cmd
+.venv\Scripts\activate
+```
 
 Install dependencies:
 
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
+```
 
-## Run Pipeline
+## Running the Pipeline
 
-    python run_pipeline.py
-
-## Docker
-
-Build:
-
-    docker build -t logicveda-pipeline .
+Place the authorized input files in the expected local dataset directory.
 
 Run:
 
-    docker run logicveda-pipeline
+```bash
+python run_pipeline.py
+```
 
+The pipeline performs ingestion, validation, reconciliation and warehouse construction.
 
+**Note:** KJSL source datasets and database files are not included in this repository. Pipeline execution requires authorized local input data.
 
-## Team Role Allocation
+## Running the Dashboard
 
-| Role      | Team Member             | Confirmation          |
-|-----------|-------------------------|-----------------------|
-| Loader    | Self (Ranveer Deshmukh) | Pending clarification |
-| Checks    | Self (Ranveer Deshmukh) | Pending clarification |
-| Warehouse | Self (Ranveer Deshmukh) | Pending clarification |
-| Measures  | Self (Ranveer Deshmukh) | Pending clarification |
-| Dashboard | Self (Ranveer Deshmukh) | Pending clarification |
-| Report    | Self (Ranveer Deshmukh) | Pending clarification |
+The Streamlit dashboard requires the authorized aggregate dataset at:
 
-**Note:** Currently, Team No. 5 has only one listed member. All six roles are provisionally assigned to the available member. Final role allocation and confirmation are subject to clarification from the LogicVeda coordinator/mentor.
+```text
+public_data/complaints_aggregate.csv
+```
 
+Run locally:
 
+```bash
+streamlit run dashboard/app.py
+```
 
+The dashboard provides interactive date, complaint-category and zone filters, a ranked complaint table and a daily complaint trend.
 
-## Week 2 – Task 1: Monthly Data Ingestion
+## Running Tests
 
-**File:** KJSL_complaints_2025_11.csv
+Run the independent unit tests:
 
-**Technology:** Python, Polars, DuckDB
+```bash
+python -m unittest tests.test_measures -v
+```
 
-### Ingestion Results
+GitHub Actions automatically executes these tests on pushes and pull requests.
 
-| Metric | Count |
-|---|---:|
-| Rows Read | 2,101 |
-| Rows Loaded | 2,101 |
-| Rows Set Aside | 0 |
+Additional integration tests require the authorized local KJSL datasets.
 
-### Verification
-- Monthly CSV successfully read using Polars.
-- Data loaded into DuckDB raw_complaints table.
-- pipeline_run_log records the ingestion run.
-- Raw table count verified: 2,101.
-- Reconciliation passed: 2,101 = 2,101 + 0.
+## Data Privacy
 
-**Note:** Initial raw ingestion is complete. Data-quality validation and rejection handling are pending.
+Raw complaint records and database files are excluded from version control.
+
+Personal fields are restricted to the raw data layer and excluded from analytical outputs. Client-derived aggregate data is subject to applicable publication authorization.
+
+## Project Documentation
+
+Technical documentation, data-quality reviews, analytical findings and privacy verification notes are available in the `docs/` and `report/` directories.
+
+## Author
+
+**Ranveer Deshmukh**
+
+LogicVeda Data Analytics Internship
+
+Project: CivicPulse – Complaint Monitoring and Service Analytics

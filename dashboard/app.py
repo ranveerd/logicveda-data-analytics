@@ -15,9 +15,8 @@ st.caption("CivicPulse | Complaint Monitoring and Service Analytics")
 DATA_PATH = (
     Path(__file__).resolve().parent.parent
     / "public_data"
-    / "complaints_aggregate.csv"
+    / "demo_complaints.csv"
 )
-
 
 @st.cache_data
 def load_data():

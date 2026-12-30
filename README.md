@@ -1,3 +1,5 @@
+[![LogicVeda Technologies: Data Science & Analytics intern](https://api.logicveda.in/api/profile/public/ranveer-sachin-deshmukh-757c3/badge.svg)](https://logicveda.in/p/ranveer-sachin-deshmukh-757c3)
+
 # CivicPulse – Complaint Monitoring and Service Analytics
 
 ## Project Overview
